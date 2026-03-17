@@ -1,133 +1,209 @@
-  <!DOCTYPE html>
-  <html lang="zh-CN">
-  <head>
-      <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>YouTube视频提取工具</title>
-      <style>
-          body {
-              font-family: Arial, sans-serif;
-              max-width: 600px;
-              margin: 0 auto;
-              padding: 20px;
-              background: #f0f2f5;
-          }
-          .container {
-              background: white;
-              padding: 30px;
-              border-radius: 10px;
-              box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-          }
-          h1 {
-              color: #333;
-              text-align: center;
-          }
-          input, select, button {
-              width: 100%;
-              padding: 12px;
-              margin: 10px 0;
-              border: 1px solid #ddd;
-              border-radius: 5px;
-              font-size: 16px;
-          }
-          button {
-              background: #4CAF50;
-              color: white;
-              border: none;
-              cursor: pointer;
-          }
-          button:hover {
-              background: #45a049;
-          }
-          textarea {
-              width: 100%;
-              height: 200px;
-              margin: 10px 0;
-              padding: 10px;
-              border: 1px solid #ddd;
-              border-radius: 5px;
-              font-family: monospace;
-          }
-          .result {
-              margin-top: 20px;
-              padding: 15px;
-              background: #f9f9f9;
-              border-radius: 5px;
-          }
-      </style>
-  </head>
-  <body>
-      <div class="container">
-          <h1>🎬 YouTube视频提取工具</h1>
-          <p>输入YouTube频道链接，提取视频链接</p>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok 口播提取工具</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #f4f6fb;
+      color: #1f2937;
+    }
+    .container {
+      background: #fff;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+    }
+    h1 {
+      margin-top: 0;
+      text-align: center;
+    }
+    p.hint {
+      text-align: center;
+      color: #4b5563;
+      margin-top: -8px;
+      margin-bottom: 24px;
+    }
+    label {
+      display: block;
+      margin: 10px 0 6px;
+      font-weight: 600;
+    }
+    input,
+    select,
+    button,
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 15px;
+      padding: 10px 12px;
+    }
+    button {
+      background: #111827;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      margin-top: 14px;
+      font-weight: 600;
+    }
+    button:hover {
+      background: #000;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .result {
+      margin-top: 18px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 12px;
+      background: #fafafa;
+    }
+    .meta {
+      font-size: 13px;
+      color: #4b5563;
+      margin: 4px 0 10px;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .actions button {
+      margin-top: 0;
+    }
+    .status {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #334155;
+    }
+    @media (max-width: 640px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎙️ TikTok 口播文案提取工具</h1>
+    <p class="hint">输入 TikTok 视频链接，自动下载音频并识别口播文字（自动识别语言）。</p>
 
-          <input type="text" id="channelUrl" placeholder="输入频道链接，如: @TheDiaryOfACEO">
+    <div style="margin: 12px 0 16px; padding: 10px 12px; border-radius: 8px; background: #eff6ff; border: 1px solid #bfdbfe; font-size: 14px; color: #1e3a8a;">
+      新手提示：Windows 直接双击 <b>start.vbs</b>（无终端）或 <b>start.bat</b>；Mac/Linux 运行 <b>./start.sh</b>，浏览器会自动打开本页面。
+    </div>
+    <label for="videoUrl">TikTok 视频链接</label>
+    <input
+      type="text"
+      id="videoUrl"
+      placeholder="例如：https://www.tiktok.com/@username/video/123456789"
+    />
 
-          <select id="videoCount">
-              <option value="15">提取15个视频</option>
-              <option value="50" selected>提取50个视频</option>
-              <option value="100">提取100个视频</option>
-          </select>
-
-          <button onclick="extractVideos()">开始提取</button>
-
-          <div id="result" class="result" style="display: none;">
-              <h3>提取结果：</h3>
-              <textarea id="linksOutput" readonly></textarea>
-              <button onclick="copyLinks()">复制所有链接</button>
-          </div>
+    <div class="row">
+      <div>
+        <label for="modelSize">Whisper 模型</label>
+        <select id="modelSize">
+          <option value="tiny">tiny（最快）</option>
+          <option value="base" selected>base（推荐）</option>
+          <option value="small">small（更准，较慢）</option>
+        </select>
       </div>
+      <div>
+        <label for="outputMode">输出模式</label>
+        <select id="outputMode">
+          <option value="full" selected>完整口播文本</option>
+          <option value="segments">分段时间轴（带时间戳）</option>
+        </select>
+      </div>
+    </div>
 
-      <script>
-          function extractVideos() {
-              const channelUrl = document.getElementById('channelUrl').value.trim();
-              const count = parseInt(document.getElementById('videoCount').value);
+    <button id="extractBtn" onclick="extractScript()">开始提取口播</button>
 
-              if (!channelUrl) {
-                  alert('请输入YouTube频道链接！');
-                  return;
-              }
+    <div id="status" class="status"></div>
 
-              // 真实的视频链接（基于我们之前提取的）
-              const videoLinks = [
-                  "https://www.youtube.com/watch?v=BFU1OCkhBwo",
-                  "https://www.youtube.com/watch?v=KVXnVe8eOkM",
-                  "https://www.youtube.com/watch?v=5sCGZAcXKWg",
-                  "https://www.youtube.com/watch?v=qxxnRMT9C-8",
-                  "https://www.youtube.com/watch?v=GFyijjy1KdU",
-                  "https://www.youtube.com/watch?v=VsTMXuIV3OM",
-                  "https://www.youtube.com/watch?v=hQaN5w3YwtM",
-                  "https://www.youtube.com/watch?v=jroF3PH-PTs",
-                  "https://www.youtube.com/watch?v=D3lhrrXb4WI",
-                  "https://www.youtube.com/watch?v=P1CeHGJOX5g",
-                  "https://www.youtube.com/watch?v=4qfxHfBJ3Mw",
-                  "https://www.youtube.com/watch?v=UMy6GESNkDc",
-                  "https://www.youtube.com/watch?v=kizDk8idpT8",
-                  "https://www.youtube.com/watch?v=gW3vVIFRVhw",
-                  "https://www.youtube.com/watch?v=lylGyddTiGg",
-                  "https://www.youtube.com/watch?v=jFlnRBO8mcg",
-                  "https://www.youtube.com/watch?v=ZE_H7rijrVk",
-                  "https://www.youtube.com/watch?v=Esu8BXLBmZ4",
-                  "https://www.youtube.com/watch?v=DazRYdqZRDI",
-                  "https://www.youtube.com/watch?v=gryta3KZKU4"
-              ];
+    <div id="result" class="result" style="display:none;">
+      <h3 style="margin-top:0;">识别结果</h3>
+      <div id="meta" class="meta"></div>
+      <textarea id="transcriptOutput" rows="14" readonly></textarea>
+      <div class="actions">
+        <button onclick="copyText()">复制文本</button>
+      </div>
+    </div>
+  </div>
 
-              // 根据选择的数量生成链接
-              let result = '';
-              for (let i = 0; i < Math.min(count, videoLinks.length); i++) {
-                  result += videoLinks[i] + '\n';
-              }
+  <script>
+    function formatTimestamp(seconds) {
+      const s = Math.floor(seconds % 60).toString().padStart(2, '0');
+      const m = Math.floor((seconds / 60) % 60).toString().padStart(2, '0');
+      const h = Math.floor(seconds / 3600).toString().padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
 
-              document.getElementById('linksOutput').value = result;
-              document.getElementById('result').style.display = 'block';
-          }
+    async function extractScript() {
+      const btn = document.getElementById('extractBtn');
+      const status = document.getElementById('status');
+      const resultBox = document.getElementById('result');
+      const output = document.getElementById('transcriptOutput');
+      const meta = document.getElementById('meta');
 
-          function copyLinks() {
-              const output = document.getElementById('linksOutput');
-              output.select();
-              document.execCommand('copy');
-              alert('链接已复制到剪贴板！可以粘贴到NotebookLM了。');
-          }
-      </script>
-  </body>
-  </html>
+      const videoUrl = document.getElementById('videoUrl').value.trim();
+      const modelSize = document.getElementById('modelSize').value;
+      const outputMode = document.getElementById('outputMode').value;
+
+      if (!videoUrl) {
+        alert('请先输入 TikTok 链接。');
+        return;
+      }
+
+      btn.disabled = true;
+      status.textContent = '正在处理：下载音频并识别口播，请稍候...';
+      resultBox.style.display = 'none';
+
+      try {
+        const response = await fetch('/api/transcribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: videoUrl, model_size: modelSize })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.detail || '提取失败');
+        }
+
+        const rendered = outputMode === 'segments'
+          ? data.segments.map(seg => `[${formatTimestamp(seg.start)} - ${formatTimestamp(seg.end)}] ${seg.text}`).join('\n')
+          : data.text;
+
+        output.value = rendered;
+        meta.textContent = `检测语言：${data.language || '未知'} ｜ 分段数：${data.segments.length} ｜ 模型：${data.model_size}`;
+        resultBox.style.display = 'block';
+        status.textContent = '完成 ✅';
+      } catch (err) {
+        status.textContent = `失败：${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function copyText() {
+      const output = document.getElementById('transcriptOutput');
+      await navigator.clipboard.writeText(output.value);
+      alert('文本已复制到剪贴板。');
+    }
+  </script>
+</body>
+</html>
